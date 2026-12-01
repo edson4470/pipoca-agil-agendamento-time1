@@ -15,27 +15,50 @@ import java.util.UUID;
 @Mapper(componentModel = "spring")
 public interface MapperUser {
 
-    // Entity -> Domain
-    User entityToDomain (UserEntity entity);
+    default User entityToDomain(UserEntity entity) {
+        if (entity == null) {
+            return null;
+        }
 
-    // Domain -> Entity
+        UserId userId = entity.getId() == null
+                ? null
+                : new UserId(entity.getId());
+
+        return new User(
+                userId,
+                entity.getUserName(),
+                entity.getEmail(),
+                null,
+                entity.getPassword(),
+                entity.getUserType(),
+                entity.getPatientId()
+        );
+    }
+
     UserEntity domainToEntity(User domain);
 
-    // Entity -> Domain (DTO)
-
-    @Mapping(target = "userType", expression = "java(CompanionRequest.USER_TYPE)") // Parametro necessário para busar a constante do tipo de usuário
+    @Mapping(target = "userType", expression = "java(CompanionRequest.USER_TYPE)")
     @Mapping(target = "patientId", source = "patientId")
-    UserRequest userRequestCompanionToDomain(CompanionRequest request, UUID patientId);
+    UserRequest userRequestCompanionToDomain(
+            CompanionRequest request,
+            UUID patientId
+    );
 
     UserRequest userRequestEmployeeToDomain(EmployeeRequest request);
 
+    default UUID mapT(UserId id) {
+        return id == null ? null : id.id();
+    }
 
-    default UUID mapT(UserId id) { return id == null ? null : id.id();}
+    default UserId mapT(UUID id) {
+        return id == null ? null : new UserId(id);
+    }
 
-    default UserId mapT(UUID id) { return id == null ? null : new UserId(id);}
+    default UUID mapT1(PatientId id) {
+        return id == null ? null : id.id();
+    }
 
-
-    default UUID mapT1(PatientId id) { return id == null ? null : id.id();}
-
-    default PatientId mapT1(UUID id) { return id == null ? null : new PatientId(id);}
+    default PatientId mapT1(UUID id) {
+        return id == null ? null : new PatientId(id);
+    }
 }

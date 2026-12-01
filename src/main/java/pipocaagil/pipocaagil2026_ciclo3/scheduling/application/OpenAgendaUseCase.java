@@ -52,7 +52,13 @@ public class OpenAgendaUseCase {
         List<Agenda> slots = generateSlots (doctorId, request, days);
         int created = agendaRepository.saveIgnoringExisting(slots);
 
-        return null;
+        
+return new OpenAgendaResult(
+        slots.size(),
+        created,
+        slots.size() - created
+);
+
     }
 
     private List<Agenda> generateSlots(UUID doctorId, OpenAgenda request, Set<DayOfWeek> days) {
