@@ -4,16 +4,20 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import pipocaagil.pipocaagil2026_ciclo3.auth.domain.User;
 import pipocaagil.pipocaagil2026_ciclo3.auth.domain.UserRepository;
+import pipocaagil.pipocaagil2026_ciclo3.auth.domain.UserType;
 import pipocaagil.pipocaagil2026_ciclo3.scheduling.domain.Patient;
 import pipocaagil.pipocaagil2026_ciclo3.scheduling.domain.PatientRepository;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class LoginUserUseCase {
@@ -89,38 +93,59 @@ public class LoginUserUseCase {
         }
 
         String numeros = texto.replaceAll("\\D", "");
+        Set<UUID> patientIds = new LinkedHashSet<>();
         Set<String> emails = new LinkedHashSet<>();
+        List<Patient> pacientesEncontrados = new ArrayList<>();
 
-        // Tenta CPF quando a entrada tem 11 dígitos.
+        // Primeiro tenta encontrar a conta pelo CPF vinculado ao paciente.
         if (numeros.length() == 11) {
             Patient paciente = patientRepository.findByCPF(numeros);
+            if (paciente != null) {
+                pacientesEncontrados.add(paciente);
+            }
+        }
+
+        // Também mantém o login por celular ou telefone fixo para contas existentes.
+        for (String telefone : variantesTelefone(numeros)) {
+            pacientesEncontrados.addAll(
+                    patientRepository.findAllByCellPhone(telefone)
+            );
+            pacientesEncontrados.addAll(
+                    patientRepository.findAllByLandPhone(telefone)
+            );
+        }
+
+        for (Patient paciente : pacientesEncontrados) {
+            if (paciente.getId() != null) {
+                patientIds.add(paciente.getId().id());
+            }
+
+            // Mantém compatibilidade com cadastros antigos associados por e-mail.
             adicionarEmail(emails, paciente);
         }
 
-        // Tenta telefone celular ou fixo, com e sem o código do Brasil.
-        for (String telefone : variantesTelefone(numeros)) {
-            for (Patient paciente :
-                    patientRepository.findAllByCellPhone(telefone)) {
-                adicionarEmail(emails, paciente);
-            }
+        Map<UUID, User> usuarios = new LinkedHashMap<>();
 
-            for (Patient paciente :
-                    patientRepository.findAllByLandPhone(telefone)) {
-                adicionarEmail(emails, paciente);
+        for (UUID patientId : patientIds) {
+            User user = userRepository.findByPatientIdAndUserType(
+                    patientId,
+                    UserType.PATIENT
+            );
+
+            if (user != null && user.getId() != null) {
+                usuarios.putIfAbsent(user.getId().id(), user);
             }
         }
-
-        List<User> usuarios = new ArrayList<>();
 
         for (String email : emails) {
             User user = userRepository.findByEmail(email);
 
-            if (user != null) {
-                usuarios.add(user);
+            if (user != null && user.getId() != null) {
+                usuarios.putIfAbsent(user.getId().id(), user);
             }
         }
 
-        return usuarios;
+        return new ArrayList<>(usuarios.values());
     }
 
     private void adicionarEmail(Set<String> emails, Patient paciente) {

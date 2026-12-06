@@ -45,15 +45,15 @@ public class SchedulingController {
     private final ConfirmUseCase confirmUseCase;
     private final MapperAgenda mapperAgenda;
 
-
-
-    public SchedulingController(SavePatienteUseCase savePatienteUseCase,
-                                SaveDoctorUseCase saveDoctorUseCase,
-                                OpenAgendaUseCase openAgendaUseCase,
-                                FindAvailableSlotsUseCase findAvailableSlotsUseCase,
-                                HoldSlotUseCase holdSlotUseCase,
-                                ConfirmUseCase confirmUseCase,
-                                MapperAgenda mapperAgenda) {
+    public SchedulingController(
+            SavePatienteUseCase savePatienteUseCase,
+            SaveDoctorUseCase saveDoctorUseCase,
+            OpenAgendaUseCase openAgendaUseCase,
+            FindAvailableSlotsUseCase findAvailableSlotsUseCase,
+            HoldSlotUseCase holdSlotUseCase,
+            ConfirmUseCase confirmUseCase,
+            MapperAgenda mapperAgenda
+    ) {
         this.savePatienteUseCase = savePatienteUseCase;
         this.saveDoctorUseCase = saveDoctorUseCase;
         this.openAgendaUseCase = openAgendaUseCase;
@@ -68,13 +68,11 @@ public class SchedulingController {
             description = "Cria o cadastro de um novo paciente e salva no banco de dados."
     )
     @PostMapping("/patient/save")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<?> savePatiente(@Valid @RequestBody PatientRequest request) {
-        if (!request.password().equals(request.confirmPassword())){
-            return ResponseEntity.badRequest().body("As senhas não coincidem");
-        }
+    public ResponseEntity<?> savePatiente(
+            @Valid @RequestBody PatientRequest request
+    ) {
         savePatienteUseCase.execute(request);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @Operation(
@@ -103,9 +101,11 @@ public class SchedulingController {
     )
     @GetMapping("/agenda/slots")
     @ResponseStatus(HttpStatus.OK)
-    public List<AvailableSlot> available(@RequestParam String specialty,
-                                         @RequestParam LocalDate from,
-                                         @RequestParam LocalDate to) {
+    public List<AvailableSlot> available(
+            @RequestParam String specialty,
+            @RequestParam LocalDate from,
+            @RequestParam LocalDate to
+    ) {
         return findAvailableSlotsUseCase.execute(specialty, from, to);
     }
 
@@ -113,21 +113,30 @@ public class SchedulingController {
             summary = "Reserva a agenda",
             description = "Realiza a reserva da agenda por 60 segundos ou até o paciente confirmar a agenda"
     )
-    @PostMapping ("/agenda/slots/{id}/hold")
+    @PostMapping("/agenda/slots/{id}/hold")
     @ResponseStatus(HttpStatus.OK)
-    public HoldResponse hold(@PathVariable Long id, @RequestParam UUID patienteId) {
-        Instant expiresAt = holdSlotUseCase.execute(id,patienteId);
-        return new HoldResponse(id, expiresAt, Agenda.HOLD_DURATION.toSeconds());
+    public HoldResponse hold(
+            @PathVariable Long id,
+            @RequestParam UUID patienteId
+    ) {
+        Instant expiresAt = holdSlotUseCase.execute(id, patienteId);
+        return new HoldResponse(
+                id,
+                expiresAt,
+                Agenda.HOLD_DURATION.toSeconds()
+        );
     }
 
     @Operation(
             summary = "Confirma a agenda reservada",
             description = "Realiza a confirmação da agenda que foi reservada"
     )
-    @PostMapping ("/agenda/slots/{id}/confirmation")
+    @PostMapping("/agenda/slots/{id}/confirmation")
     @ResponseStatus(HttpStatus.CREATED)
-    public void confirm (@PathVariable Long id, @RequestParam UUID patienteId){
-        confirmUseCase.execute(id,patienteId);
+    public void confirm(
+            @PathVariable Long id,
+            @RequestParam UUID patienteId
+    ) {
+        confirmUseCase.execute(id, patienteId);
     }
-
 }

@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import pipocaagil.pipocaagil2026_ciclo3.auth.application.request.UserRequest;
 import pipocaagil.pipocaagil2026_ciclo3.auth.domain.User;
 import pipocaagil.pipocaagil2026_ciclo3.auth.domain.UserRepository;
+import pipocaagil.pipocaagil2026_ciclo3.auth.domain.UserType;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -19,17 +20,36 @@ public class SaveUserUserCase {
 
     @Transactional
     public void execute(UserRequest request) {
-        var age = ChronoUnit.YEARS.between(request.birthDate(), LocalDate.now());
-        if (age <= request.userType().getMinimunAge()) {
-            throw new IllegalArgumentException("Idade mínima permitida é de " + request.userType().getMinimunAge() + " anos. Idade fornecida: " + age);
+        if (request.birthDate() == null) {
+            if (request.userType() != UserType.PATIENT) {
+                throw new IllegalArgumentException(
+                        "Data de nascimento é obrigatória para este tipo de usuário."
+                );
+            }
+        } else {
+            var age = ChronoUnit.YEARS.between(
+                    request.birthDate(),
+                    LocalDate.now()
+            );
+
+            if (age <= request.userType().getMinimunAge()) {
+                throw new IllegalArgumentException(
+                        "Idade mínima permitida é de "
+                                + request.userType().getMinimunAge()
+                                + " anos. Idade fornecida: " + age
+                );
+            }
         }
+
         User user = new User(
                 request.userName(),
                 request.email(),
                 request.birthDate(),
                 request.password(),
                 request.userType(),
-                request.patientId());
+                request.patientId()
+        );
+
         userRepository.save(user);
     }
 }
