@@ -19,10 +19,16 @@ public class SaveUserUserCase {
 
     @Transactional
     public void execute(UserRequest request) {
-        var age = ChronoUnit.YEARS.between(request.birthDate(), LocalDate.now());
-        if (age <= request.userType().getMinimunAge()) {
-            throw new IllegalArgumentException("Idade mínima permitida é de " + request.userType().getMinimunAge() + " anos. Idade fornecida: " + age);
-        }
+        if (request.birthDate() != null) {
+    var age = ChronoUnit.YEARS.between(request.birthDate(), LocalDate.now());
+
+    if (age <= request.userType().getMinimunAge()) {
+        throw new IllegalArgumentException(
+                "Idade mínima permitida é de " + request.userType().getMinimunAge()
+                        + " anos. Idade fornecida: " + age
+        );
+    }
+}
         User user = new User(
                 request.userName(),
                 request.email(),

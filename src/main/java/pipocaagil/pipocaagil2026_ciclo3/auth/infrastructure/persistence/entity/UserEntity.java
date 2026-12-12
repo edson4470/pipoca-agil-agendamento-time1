@@ -32,12 +32,11 @@ public class UserEntity {
     @Column(nullable = false, length = 150)
     String userName;
 
-    @NotBlank(message = "O e-mail é obrigatório.")
     @Pattern(
             regexp = "^[A-Za-z0-9_%+-]+(?:\\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}$",
             message = "Por favor, insira um e-mail em um formato válido."
     )
-    @Column(nullable = false, unique = true)
+    @Column(nullable = true, unique = true)
     String email;
 
     @Column(nullable = false, length = 50)

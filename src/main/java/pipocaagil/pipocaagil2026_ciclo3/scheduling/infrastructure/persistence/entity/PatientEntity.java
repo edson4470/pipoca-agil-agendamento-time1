@@ -36,22 +36,18 @@ public class PatientEntity {
     @Column(nullable = false, length = 150)
     String name;
 
-    @NotBlank
-    @CPF
-    @Column(nullable = false, unique = true, length = 11)
-    String CPF;
+@NotBlank
+@Pattern(regexp = "^\\d{11}$", message = "O CPF deve conter exatamente 11 números.")
+@Column(nullable = false, unique = true, length = 11)
+String CPF;
 
-    @NotNull
-    @Past
-    @Column(nullable = false, updatable = false)
-    LocalDate birthDate;
+    @Column(nullable = true, updatable = false)
+LocalDate birthDate;
 
-
-    @NotBlank
     @Pattern(
             regexp = "^[A-Za-z0-9_%+-]+(?:\\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}$"
     )
-    @Column(nullable = false, unique = true)
+    @Column(nullable = true, unique = true)
     String email;
 
 

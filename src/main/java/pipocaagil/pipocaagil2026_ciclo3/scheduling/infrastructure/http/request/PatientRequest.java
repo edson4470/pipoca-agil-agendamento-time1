@@ -17,22 +17,20 @@ public record PatientRequest(
         @Schema(description = "Nome completo")
         String name,
 
-        @NotBlank(message = "CPF é obrigatório")
-        @CPF(message = "CPF inválido")
-        @Schema(description = "CPF")
-        String CPF,
+ @NotBlank(message = "CPF é obrigatório")
+@Pattern(regexp = "^\\d{11}$", message = "O CPF deve conter exatamente 11 números.")
+@Schema(description = "CPF")
+String CPF,
 
-        @NotNull(message = "Data de nascimento é obrigatória")
-        @Past(message = "A data de nascimento deve ser uma data no passado.")
+        
         @Schema(description = "Data de nascimento")
         LocalDate birthDate,
 
-        @NotBlank(message = "O e-mail é obrigatório.")
         @Pattern(
                 regexp = "^[A-Za-z0-9_%+-]+(?:\\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}$",
                 message = "Por favor, insira um e-mail em um formato válido."
         )
-        @Schema(description = "E-mail", example = "nome@exemplo.com")
+
         String email,
 
         @NotBlank(message = "Número de celular é obrigatório")
@@ -61,7 +59,6 @@ public record PatientRequest(
         @Schema(description = "Senha")
         String password,
 
-        @NotBlank(message = "A confirmação de senha é obrigatória")
         @Pattern(
                 regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&._-])[A-Za-z\\d@$!%*?&._-]{8,72}$",
                 message = "A senha deve ter no mínimo 8 dígitos e máximo 72 dígítos e conter pelo menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial."
