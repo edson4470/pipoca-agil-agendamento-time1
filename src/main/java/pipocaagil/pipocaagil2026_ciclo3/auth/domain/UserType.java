@@ -2,7 +2,7 @@ package pipocaagil.pipocaagil2026_ciclo3.auth.domain;
 
 
 import lombok.Getter;
-
+import pipocaagil.pipocaagil2026_ciclo3.auth.domain.UserType;
 @Getter
 public enum UserType {
     PATIENT(0),

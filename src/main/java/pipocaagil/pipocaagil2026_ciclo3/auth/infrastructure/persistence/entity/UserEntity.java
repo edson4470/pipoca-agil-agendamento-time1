@@ -39,8 +39,8 @@ public class UserEntity {
     @Column(nullable = true, unique = true)
     String email;
 
-    @Column(nullable = false, length = 50)
-    String password;
+    @Column(nullable = false, length = 100)
+String password;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
