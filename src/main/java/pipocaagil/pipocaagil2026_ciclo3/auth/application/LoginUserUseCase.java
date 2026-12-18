@@ -13,6 +13,7 @@ import static pipocaagil.pipocaagil2026_ciclo3.auth.domain.UserType.PATIENT;
 
 @Service
 public class LoginUserUseCase {
+
     private final FindPacientByCpfUseCase findPacientByCpfUseCase;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -34,23 +35,29 @@ public class LoginUserUseCase {
         }
 
         String cpf = identificador.replaceAll("\\D", "");
+
         if (!cpf.matches("\\d{11}")) {
             return null;
         }
 
         var paciente = findPacientByCpfUseCase.execute(cpf).orElse(null);
+
         if (paciente == null || paciente.getId() == null) {
             return null;
         }
 
         UUID patientId = paciente.getId().id();
-        User user = userRepository.findByPatientIdAndUserType(patientId, PATIENT);
+
+        User user = userRepository.findByPatientIdAndUserType(
+                patientId, PATIENT
+        );
 
         if (user == null || user.getPassword() == null) {
             return null;
         }
 
         String senhaSalva = user.getPassword();
+
         boolean senhaCriptografada =
                 senhaSalva.startsWith("$2a$")
                         || senhaSalva.startsWith("$2b$")
@@ -64,7 +71,7 @@ public class LoginUserUseCase {
             return null;
         }
 
-        // Converte a senha antiga para BCrypt após um login bem-sucedido.
+        // Converte a senha antiga para BCrypt após login válido.
         if (!senhaCriptografada) {
             User usuarioAtualizado = new User(
                     user.getId(),

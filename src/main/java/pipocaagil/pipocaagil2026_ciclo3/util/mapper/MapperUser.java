@@ -16,7 +16,25 @@ import java.util.UUID;
 public interface MapperUser {
 
     // Entity -> Domain
-    User entityToDomain (UserEntity entity);
+    default User entityToDomain(UserEntity entity) {
+    if (entity == null) {
+        return null;
+    }
+
+    UserId id = entity.getId() == null
+            ? null
+            : new UserId(entity.getId());
+
+    return new User(
+            id,
+            entity.getUserName(),
+            entity.getEmail(),
+            null,
+            entity.getPassword(),
+            entity.getUserType(),
+            entity.getPatientId()
+    );
+}
 
     // Domain -> Entity
     UserEntity domainToEntity(User domain);

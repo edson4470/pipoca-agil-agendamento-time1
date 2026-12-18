@@ -60,9 +60,9 @@ String CPF,
         String password,
 
         @Pattern(
-                regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&._-])[A-Za-z\\d@$!%*?&._-]{8,72}$",
-                message = "A senha deve ter no mínimo 8 dígitos e máximo 72 dígítos e conter pelo menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial."
-        )
+    regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&._-])[A-Za-z0-9@$!%*?&._-]{8,72}$",
+    message = "Use de 8 a 72 caracteres, com maiúscula, minúscula, número e símbolo."
+)
         @Schema(description = "Confirmar senha")
         String confirmPassword
 
